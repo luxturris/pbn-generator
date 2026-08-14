@@ -221,6 +221,66 @@ async function main() {
     }), null, 2);
 
     fs.writeFileSync(palettePath, paletteInfo);
+
+    console.log("Generating region info");
+    // Per-region metadata for downstream packaging tools (e.g. games4seniors pbn-packer).
+    // All coordinates are in unscaled source-image pixel space; to map onto an SVG
+    // produced with svgSizeMultiplier N, multiply by N. Region ids match the
+    // data-facetId attribute on the corresponding <path> in the SVG output.
+    let regionsPath = args.r;
+    if (typeof regionsPath === "undefined") {
+        regionsPath = path.join(path.dirname(svgPath), path.basename(svgPath).substr(0, path.basename(svgPath).length - path.extname(svgPath).length) + ".regions.json");
+    } else if (!path.isAbsolute(regionsPath)) {
+        regionsPath = path.join(process.cwd(), regionsPath);
+    }
+
+    const regions = [];
+    for (const facet of facetResult.facets) {
+        if (facet !== null && facet.borderSegments.length > 0) {
+            regions.push({
+                id: facet.id,
+                number: facet.color,
+                areaPx: facet.pointCount,
+                labelAnchor: {
+                    x: facet.labelPole.x,
+                    y: facet.labelPole.y,
+                },
+                inscribedCircleRadius: facet.labelPoleRadius,
+                labelBounds: {
+                    minX: facet.labelBounds.minX,
+                    minY: facet.labelBounds.minY,
+                    maxX: facet.labelBounds.maxX,
+                    maxY: facet.labelBounds.maxY,
+                },
+                bbox: {
+                    minX: facet.bbox.minX,
+                    minY: facet.bbox.minY,
+                    maxX: facet.bbox.maxX,
+                    maxY: facet.bbox.maxY,
+                },
+            });
+        }
+    }
+
+    const regionsInfo = JSON.stringify({
+        format: "pbn-generator-regions/1",
+        width: imgData.width,
+        height: imgData.height,
+        coordinateSpace: "source image pixels; multiply by an output profile's svgSizeMultiplier to map onto that SVG. Region ids match data-facetId in the SVG.",
+        randomSeed: settings.randomSeed,
+        palette: colormapResult.colorsByIndex.map((color, index) => ({
+            number: index,
+            rgb: color,
+            alias: colorAliasesByColor[color.join(",")],
+            areaPx: colorFrequency[index],
+            areaPercentage: colorFrequency[index] / totalFrequency,
+        })),
+        regionCount: regions.length,
+        regions,
+    }, null, 2);
+
+    fs.writeFileSync(regionsPath, regionsInfo);
+    console.log(`Region info written to ${regionsPath} (${regions.length} regions)`);
 }
 
 async function createSVG(facetResult: FacetResult, colorsByIndex: RGB[], sizeMultiplier: number, fill: boolean, stroke: boolean, addColorLabels: boolean, fontSize: number = 60, fontColor: string = "black", onUpdate: ((progress: number) => void) | null = null) {

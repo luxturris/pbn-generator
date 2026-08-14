@@ -101,6 +101,19 @@ export class Facet {
 
     public labelBounds!: BoundingBox;
 
+    /**
+     * Pole of inaccessibility: the point inside the facet furthest from any border,
+     * i.e. the centre of the largest inscribed circle. Set by FacetLabelPlacer.
+     */
+    public labelPole!: Point;
+
+    /**
+     * Radius of the largest inscribed circle around labelPole, in (unscaled) image
+     * pixels. Useful downstream as a "smallest paintable region" metric.
+     * Set by FacetLabelPlacer.
+     */
+    public labelPoleRadius: number = 0;
+
     public getFullPathFromBorderSegments(useWalls: boolean) {
         const newpath: Point[] = [];
 

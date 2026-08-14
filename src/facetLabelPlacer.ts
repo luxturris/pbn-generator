@@ -62,6 +62,10 @@ export class FacetLabelPlacer {
                 });
 
                 const result = polylabel(polyRings);
+                // keep the raw pole of inaccessibility + inscribed circle radius —
+                // downstream tooling needs these, not just the derived label box
+                f.labelPole = new Point(result.pt.x, result.pt.y);
+                f.labelPoleRadius = result.distance;
                 f.labelBounds = new BoundingBox();
                 // determine inner square within the circle
                 const innerPadding = 2 * Math.sqrt(2 * result.distance);
