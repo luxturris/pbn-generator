@@ -131,3 +131,21 @@ To run do `npm install` to restore packages and then `npm start` to start the we
 ## Compiling the cli version
 
 Install pkg first if you don't have it yet `npm install pkg -g`. Then in the root folder run `pkg .`. This will generate the output for linux, windows and macos.
+
+---
+
+## About this fork (luxturris/pbn-generator)
+
+Forked for the games4seniors paint-by-number pipeline, **pinned at the
+security-reviewed upstream commit `5199dca`** — do not merge upstream
+without re-review (see games4seniors `docs/DECISIONS.md` D-013).
+
+Branch `feat/region-metadata` adds a machine-readable region metadata
+output for downstream packaging tools: the CLI writes
+`<output>.regions.json` (override with `-r`) carrying per-region ids
+(matching `data-facetId` in the SVG), palette numbers, label anchors
+(pole of inaccessibility), largest-inscribed-circle radii, areas and
+bounding boxes, plus the full palette — everything the Kotlin
+`pbn-packer` needs to enforce its quality gates. Output is
+deterministic for a fixed `randomSeed`. It also pins
+`module: commonjs` in `src-cli/tsconfig.json` for TypeScript 6.
