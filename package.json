@@ -28,5 +28,10 @@
     "canvas": "3.2.3",
     "minimist": "^1.2.8",
     "svg2img": "^0.9.4"
+  },
+  "overrides": {
+    "svg2img": {
+      "canvas": "3.2.3"
+    }
   }
 }
