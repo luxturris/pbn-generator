@@ -9,7 +9,21 @@ export class FacetReducer {
     /**
      *  Remove all facets that have a pointCount smaller than the given number.
      */
-    public static async reduceFacets(smallerThan: number, removeFacetsFromLargeToSmall: boolean, maximumNumberOfFacets: number, colorsByIndex: RGB[], facetResult: FacetResult, imgColorIndices: Uint8Array2D, onUpdate: ((progress: number) => void) | null = null) {
+    /**
+     * Rough width of a facet, in pixels: 2 * area / perimeter.
+     *
+     * Exact for a long rectangle (a streak of width w has area w*L and
+     * perimeter ~2L), and close enough for the rings and hairlines this is
+     * meant to catch. Deliberately cheap — it is recomputed for every facet on
+     * every pass, and the border points are already to hand.
+     */
+    private static thicknessOf(facet: Facet): number {
+        const perimeter = facet.borderPoints != null ? facet.borderPoints.length : 0;
+        if (perimeter <= 0) { return Number.MAX_VALUE; }
+        return 2 * facet.pointCount / perimeter;
+    }
+
+    public static async reduceFacets(smallerThan: number, removeFacetsFromLargeToSmall: boolean, maximumNumberOfFacets: number, colorsByIndex: RGB[], facetResult: FacetResult, imgColorIndices: Uint8Array2D, onUpdate: ((progress: number) => void) | null = null, thinnerThan: number = 0) {
         const visitedCache = new BooleanArray2D(facetResult.width, facetResult.height);
 
         // build the color distance matrix, which describes the distance of each color to each other
@@ -28,8 +42,11 @@ export class FacetReducer {
         let curTime = new Date().getTime();
         for (let fidx: number = 0; fidx < facetProcessingOrder.length; fidx++) {
             const f = facetResult.facets[facetProcessingOrder[fidx]];
-            // facets can be removed by merging by others due to a previous facet deletion
-            if (f != null && f.pointCount < smallerThan) {
+            // facets can be removed by merging by others due to a previous facet deletion.
+            // Small OR thin: area alone lets a long thin streak or a printed border
+            // through, and those are exactly the regions a player cannot tap.
+            if (f != null && (f.pointCount < smallerThan ||
+                              (thinnerThan > 0 && FacetReducer.thicknessOf(f) < thinnerThan))) {
                 FacetReducer.deleteFacet(f.id, facetResult, imgColorIndices, colorDistances, visitedCache);
 
                 if (new Date().getTime() - curTime > 500) {

@@ -115,7 +115,7 @@ async function main() {
         console.log("Reducing facets");
         await FacetReducer.reduceFacets(settings.removeFacetsSmallerThanNrOfPoints, settings.removeFacetsFromLargeToSmall, settings.maximumNumberOfFacets, colormapResult.colorsByIndex, facetResult, colormapResult.imgColorIndices, (progress) => {
             // progress
-        });
+        }, settings.removeFacetsThinnerThanNrOfPixels);
     } else {
         for (let run = 0; run < settings.narrowPixelStripCleanupRuns; run++) {
             console.log("Removing narrow pixels run #" + (run + 1));
@@ -130,7 +130,7 @@ async function main() {
             console.log("Reducing facets");
             await FacetReducer.reduceFacets(settings.removeFacetsSmallerThanNrOfPoints, settings.removeFacetsFromLargeToSmall, settings.maximumNumberOfFacets, colormapResult.colorsByIndex, facetResult, colormapResult.imgColorIndices, (progress) => {
                 // progress
-            });
+            }, settings.removeFacetsThinnerThanNrOfPixels);
 
             // the colormapResult.imgColorIndices get updated as the facets are reduced, so just do a few runs of pixel cleanup
         }
